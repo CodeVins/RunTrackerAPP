@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_result_gradient"
+    android:padding="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <!-- 불꽃 아이콘 -->
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_icon_circle_white_alpha"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp">
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_flame_32"
+                app:tint="@color/orange_300" />
+        </FrameLayout>
+
+        <!-- 소모 칼로리 값 -->
+        <TextView
+            android:id="@+id/tv_burned_calories"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="420"
+            android:textSize="50sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:layout_marginBottom="4dp"/>
+
+        <!-- 레이블 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="소모된 칼로리"
+            android:textColor="@color/blue_200"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textAllCaps="true"
+            android:letterSpacing="0.1"
+            android:layout_marginBottom="32dp"/>
+
+        <!-- 음식 환산 카드 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:background="@drawable/bg_food_equivalent_card"
+            android:gravity="center_horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="이 정도면..."
+                android:textColor="@color/blue_100"
+                android:textSize="14sp"
+                android:layout_marginBottom="8dp"/>
+
+            <!-- 음식 이모지 (텍스트뷰) -->
+            <TextView
+                android:id="@+id/tv_food_emoji"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🍙"
+                android:textSize="48sp"
+                android:layout_marginBottom="8dp"/>
+
+            <!-- 음식 이름 -->
+            <TextView
+                android:id="@+id/tv_food_equivalent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="삼각김밥 2개"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:layout_marginBottom="8dp"/>
+
+            <!-- Gemini 코멘트 (오류 원인이었던 주석 제거됨) -->
+            <TextView
+                android:id="@+id/tv_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAlignment="center"
+                android:text="&quot;오늘 당신이 태운 에너지는 편의점의 행복입니다!&quot;"
+                android:textColor="@color/blue_100"
+                android:textSize="14sp"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+</LinearLayout>

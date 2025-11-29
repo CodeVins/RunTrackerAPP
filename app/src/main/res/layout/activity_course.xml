@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/slate_50"
+    tools:context=".CourseActivity">
+
+    <!-- 1. 메인 컨텐츠 영역 -->
+    <LinearLayout
+        android:id="@+id/main_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- 상단 파란색 검색 영역 -->
+        <LinearLayout
+            android:id="@+id/header_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:background="@drawable/bg_main_header_square">
+
+            <!-- 뒤로 가기 및 제목 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="24dp">
+                <ImageButton
+                    android:id="@+id/btn_back"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_back_button_white"
+                    android:src="@drawable/ic_baseline_arrow_back_24"
+                    android:contentDescription="뒤로 가기"
+                    app:tint="@color/white"
+                    android:padding="8dp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="코스 추천"
+                    android:textColor="@color/white"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:layout_marginStart="16dp"/>
+            </LinearLayout>
+
+            <!-- 검색 폼 -->
+            <LinearLayout
+                android:id="@+id/search_form"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp">
+                    <EditText
+                        android:id="@+id/et_location"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="48dp"
+                        android:paddingEnd="16dp"
+                        android:paddingVertical="12dp"
+                        android:hint="지역을 입력하세요 (예: 백석대학교)"
+                        android:background="@drawable/bg_search_input"
+                        android:singleLine="true"
+                        android:textColor="@color/black"
+                        android:textSize="16sp"
+                        android:elevation="4dp"/>
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_baseline_search_24"
+                        app:tint="@color/slate_500"
+                        android:layout_gravity="center_vertical|start"
+                        android:layout_marginStart="16dp"/>
+                </FrameLayout>
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none"
+                    android:layout_marginBottom="16dp">
+                    <LinearLayout
+                        android:id="@+id/layout_distance_options"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingBottom="4dp">
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <Button
+                    android:id="@+id/btn_search_course"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="코스 찾기"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:paddingVertical="12dp"
+                    app:cornerRadius="12dp"
+                    android:backgroundTint="@color/blue_500"
+                    android:alpha="0.5"
+                    android:textColor="@color/white"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 결과 목록 -->
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingTop="16dp">
+            <FrameLayout
+                android:id="@+id/result_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="24dp"
+                android:paddingBottom="24dp"/>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+
+    <!-- 2. 상세 정보 모달 (Overlay) -->
+    <FrameLayout
+        android:id="@+id/detail_overlay_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#80000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <!-- 모달 카드 -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="60dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="30dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <!-- 모달 헤더 -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp"
+                    android:background="@drawable/bg_rounded_slate_50">
+                    <TextView
+                        android:id="@+id/tv_detail_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_toStartOf="@id/btn_close_detail"
+                        android:text="코스 상세 정보"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/slate_800"/>
+                    <ImageButton
+                        android:id="@+id/btn_close_detail"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_alignParentEnd="true"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_baseline_close_24"
+                        app:tint="@color/slate_500"/>
+                </RelativeLayout>
+
+                <!-- 상세 내용 스크롤 -->
+                <androidx.core.widget.NestedScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <!-- 요약 정보 -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:background="@drawable/bg_difficulty_green"
+                            android:backgroundTint="#F0F9FF"
+                            android:padding="16dp"
+                            android:layout_marginBottom="24dp">
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:layout_marginBottom="8dp">
+                                <TextView
+                                    android:id="@+id/tv_detail_distance"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="5km"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/blue_600"/>
+                                <TextView
+                                    android:id="@+id/tv_detail_difficulty"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="초급"
+                                    android:textSize="12sp"
+                                    android:layout_marginStart="8dp"
+                                    android:textColor="@color/slate_600"/>
+                            </LinearLayout>
+                            <TextView
+                                android:id="@+id/tv_detail_desc"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="설명..."
+                                android:textSize="14sp"
+                                android:textColor="@color/slate_600"/>
+                        </LinearLayout>
+
+                        <!-- 코스 구성 -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="코스 구성"
+                            android:textStyle="bold"
+                            android:textSize="16sp"
+                            android:textColor="@color/slate_800"
+                            android:layout_marginBottom="8dp"/>
+                        <TextView
+                            android:id="@+id/tv_detail_path"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_rounded_slate_50"
+                            android:padding="16dp"
+                            android:text="A -> B -> C"
+                            android:textSize="14sp"
+                            android:textColor="@color/slate_700"
+                            android:layout_marginBottom="24dp"/>
+
+                        <!-- 상세 가이드 (오류 수정됨) -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="상세 가이드"
+                            android:textStyle="bold"
+                            android:textSize="16sp"
+                            android:textColor="@color/slate_800"
+                            android:layout_marginBottom="12dp"/>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingStart="12dp"
+                            android:background="@drawable/bg_left_border_blue">
+
+                            <!-- 필수 속성인 layout_width, layout_height 추가 -->
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="WARM UP"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/blue_500" />
+                            <TextView
+                                android:id="@+id/tv_guide_warmup"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="..."
+                                android:textSize="14sp"
+                                android:textColor="@color/slate_600"
+                                android:layout_marginBottom="12dp"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="MAIN RUN"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/blue_600" />
+                            <TextView
+                                android:id="@+id/tv_guide_main"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="..."
+                                android:textSize="14sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/slate_800"
+                                android:layout_marginBottom="12dp"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="COOL DOWN"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/blue_500" />
+                            <TextView
+                                android:id="@+id/tv_guide_cooldown"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="..."
+                                android:textSize="14sp"
+                                android:textColor="@color/slate_600"/>
+                        </LinearLayout>
+
+                        <!-- 장점 & 꿀팁 -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="이 코스의 장점"
+                            android:textStyle="bold"
+                            android:textSize="16sp"
+                            android:textColor="@color/slate_800"
+                            android:layout_marginTop="24dp"
+                            android:layout_marginBottom="8dp"/>
+                        <TextView
+                            android:id="@+id/tv_detail_pros"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="- 장점1\n- 장점2"
+                            android:lineSpacingExtra="4dp"
+                            android:textSize="14sp"
+                            android:textColor="@color/slate_600"
+                            android:layout_marginBottom="24dp"/>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_difficulty_yellow"
+                            android:backgroundTint="#FFFBEB"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="💡 러닝 꿀팁"
+                                android:textStyle="bold"
+                                android:textColor="#92400E"
+                                android:layout_marginBottom="4dp"/>
+                            <TextView
+                                android:id="@+id/tv_detail_tips"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="팁 내용..."
+                                android:textSize="13sp"
+                                android:textColor="#92400E"/>
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </androidx.core.widget.NestedScrollView>
+
+                <!-- 확인 버튼 -->
+                <Button
+                    android:id="@+id/btn_confirm_detail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="확인했습니다"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:paddingVertical="14dp"
+                    android:layout_margin="16dp"
+                    app:cornerRadius="12dp"
+                    android:backgroundTint="@color/blue_600"
+                    android:textColor="@color/white"/>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </FrameLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

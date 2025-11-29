@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_blue_gradient"
+    android:padding="24dp"
+    tools:context=".LoginActivity">
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintWidth_max="400dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="16dp"
+        android:translationZ="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="32dp">
+
+            <!-- 제목 -->
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="환영합니다!"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:textColor="@color/blue_900"
+                android:gravity="center_horizontal"
+                android:layout_marginBottom="4dp"/>
+
+            <TextView
+                android:id="@+id/tv_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="오늘도 힘차게 달려볼까요?"
+                android:textSize="14sp"
+                android:textColor="@color/slate_500"
+                android:gravity="center_horizontal"
+                android:layout_marginBottom="32dp"/>
+
+            <!-- 로그인 폼 영역 -->
+            <LinearLayout
+                android:id="@+id/layout_login_form"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="visible">
+
+                <TextView style="@style/AuthLabel" android:text="이메일"/>
+                <EditText
+                    android:id="@+id/et_login_email"
+                    style="@style/AuthInput"
+                    android:inputType="textEmailAddress"
+                    android:hint="runner@example.com"/>
+
+                <TextView style="@style/AuthLabel" android:text="비밀번호" android:layout_marginTop="16dp"/>
+                <EditText
+                    android:id="@+id/et_login_password"
+                    style="@style/AuthInput"
+                    android:inputType="textPassword"
+                    android:hint="••••••••"/>
+            </LinearLayout>
+
+            <!-- 회원가입 폼 영역 (추가 정보) -->
+            <LinearLayout
+                android:id="@+id/layout_signup_form"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginTop="16dp">
+
+                <TextView style="@style/AuthLabel" android:text="이름 (닉네임)"/>
+                <EditText
+                    android:id="@+id/et_signup_name"
+                    style="@style/AuthInput"
+                    android:inputType="textPersonName"
+                    android:text="러너"/>
+
+                <!-- 나이 & 성별 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="16dp">
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginEnd="8dp">
+                        <TextView style="@style/AuthLabel" android:text="나이"/>
+                        <EditText
+                            android:id="@+id/et_signup_age"
+                            style="@style/AuthInput"
+                            android:inputType="number"
+                            android:text="25"/>
+                    </LinearLayout>
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="8dp">
+                        <TextView style="@style/AuthLabel" android:text="성별"/>
+                        <Spinner
+                            android:id="@+id/spinner_signup_gender"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:background="@drawable/bg_spinner_input"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:popupBackground="@android:color/white"
+                            android:gravity="center_vertical"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- [새로 추가됨] 키 & 몸무게 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="16dp">
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginEnd="8dp">
+                        <TextView style="@style/AuthLabel" android:text="키 (cm)"/>
+                        <EditText
+                            android:id="@+id/et_signup_height"
+                            style="@style/AuthInput"
+                            android:inputType="number"
+                            android:hint="170"/>
+                    </LinearLayout>
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="8dp">
+                        <TextView style="@style/AuthLabel" android:text="몸무게 (kg)"/>
+                        <EditText
+                            android:id="@+id/et_signup_weight"
+                            style="@style/AuthInput"
+                            android:inputType="number"
+                            android:hint="65"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_submit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="로그인"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:paddingVertical="12dp"
+                android:layout_marginTop="24dp"
+                app:cornerRadius="12dp"
+                android:backgroundTint="@color/blue_600"
+                android:elevation="4dp"/>
+
+            <Button
+                android:id="@+id/btn_toggle_auth"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="아직 계정이 없으신가요? 회원가입"
+                android:textColor="@color/blue_600"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:padding="0dp"/>
+
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -43,7 +43,7 @@ public class CourseActivity extends AppCompatActivity {
     private static final String TAG = "CourseActivity";
 
     // TODO: [필수] Google AI Studio에서 발급받은 'AIza...'로 시작하는 키를 여기에 붙여넣으세요.
-    private static final String GEMINI_API_KEY = "AIzaSyB7qWknB9ScYjUMG2kLuK96nGdN13bOqbU";
+    private static final String GEMINI_API_KEY = "AIzaSyDHPUmRSuIIgXZVQjLEteTfdH5CfL5bLdo";
 
     // [수정] 모델 이름을 'gemini-1.5-flash'로 변경
     private static final String MODEL_NAME = "gemini-2.5-flash";

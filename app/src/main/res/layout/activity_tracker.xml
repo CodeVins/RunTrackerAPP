@@ -130,6 +130,16 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
+    <Button
+        android:id="@+id/btn_pause_resume"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="일시정지"
+        android:visibility="gone"
+        android:layout_marginBottom="8dp"
+        app:layout_constraintStart_toStartOf="@id/btn_start_stop"
+        app:layout_constraintEnd_toEndOf="@id/btn_start_stop"
+        app:layout_constraintBottom_toTopOf="@id/btn_start_stop" />
 
     <!-- GPS 수신 상태 표시 (상단 오버레이) -->
     <TextView

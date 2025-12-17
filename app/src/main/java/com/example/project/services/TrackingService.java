@@ -49,8 +49,10 @@ public class TrackingService extends Service {
 
     // ============= 브로드캐스트 액션 / 엑스트라 키 =============
 
-    // 액티비티에서 서비스를 켜고 끌 때 사용하는 액션
+    // 액티비티에서 서비스를 제어할 때 사용하는 액션
     public static final String ACTION_START_RUN = "com.example.project.action.START_RUN";
+    public static final String ACTION_PAUSE_RUN = "com.example.project.action.PAUSE_RUN";
+    public static final String ACTION_RESUME_RUN = "com.example.project.action.RESUME_RUN";
     public static final String ACTION_STOP_RUN  = "com.example.project.action.STOP_RUN";
 
     // 서비스 → 액티비티 UI 업데이트용 액션
@@ -77,9 +79,9 @@ public class TrackingService extends Service {
 
     // ============= 러닝 데이터 =============
     private final ArrayList<Location> pathPoints = new ArrayList<>();
-    private long startTimeMs = 0L;      // 시작 시각 (ms)
-    private long elapsedTimeMs = 0L;    // 경과 시간 (ms)
-    private float totalDistanceM = 0f;  // 총 거리 (meter)
+    private long elapsedTimeInSeconds = 0L; // 경과 시간 (초)
+    private float totalDistanceM = 0f;      // 총 거리 (meter)
+    private boolean isPaused = false;
 
     // ============= 타이머 (1초마다 갱신) =============
     private ScheduledExecutorService scheduler;
@@ -89,10 +91,8 @@ public class TrackingService extends Service {
         super.onCreate();
         Log.d(TAG, "onCreate()");
 
-        // 위치 클라이언트
         fusedClient = LocationServices.getFusedLocationProviderClient(this);
 
-        // Firebase
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
         if (mAuth.getCurrentUser() != null) {
@@ -110,69 +110,89 @@ public class TrackingService extends Service {
         String action = (intent != null) ? intent.getAction() : null;
         Log.d(TAG, "onStartCommand() action=" + action);
 
-        if (ACTION_START_RUN.equals(action)) {
-            startRun();
-        } else if (ACTION_STOP_RUN.equals(action)) {
-            stopRun();
+        if (action != null) {
+            switch (action) {
+                case ACTION_START_RUN:
+                    startRun();
+                    break;
+                case ACTION_PAUSE_RUN:
+                    pauseRun();
+                    break;
+                case ACTION_RESUME_RUN:
+                    resumeRun();
+                    break;
+                case ACTION_STOP_RUN:
+                    stopRun();
+                    break;
+            }
         }
 
         // 서비스가 강제로 죽어도 가능한 한 다시 살아나도록
         return START_STICKY;
     }
 
-    // ===================== 러닝 시작 =====================
-
     private void startRun() {
-        Log.d("TIMER_TEST", "타이머 실행됨 / elapsed=" + elapsedTimeMs);
+        Log.d(TAG, "startRun() 호출");
 
-        // 포그라운드 서비스 시작 (알림 표시)
         startForeground(1, buildNotification());
 
         // 러닝 데이터 초기화
-        startTimeMs = System.currentTimeMillis();
-        elapsedTimeMs = 0L;
+        elapsedTimeInSeconds = 0L;
         totalDistanceM = 0f;
         pathPoints.clear();
         lastLocation = null;
+        isPaused = false;
 
-        // 위치 업데이트 요청
         requestLocationUpdates();
 
         // 1초마다 경과 시간 증가 + UI 브로드캐스트
-        scheduler = Executors.newSingleThreadScheduledExecutor();
-        scheduler.scheduleAtFixedRate(() -> {
-            elapsedTimeMs = System.currentTimeMillis() - startTimeMs;
-            Log.d("TIMER_TEST", "타이머 실행됨 / elapsed=" + elapsedTimeMs);
-            sendUpdateBroadcast();
-        }, 0, 1, TimeUnit.SECONDS);
+        if (scheduler == null) {
+            scheduler = Executors.newSingleThreadScheduledExecutor();
+            scheduler.scheduleAtFixedRate(() -> {
+                if (!isPaused) {
+                    elapsedTimeInSeconds++;
+                    sendUpdateBroadcast(); // 매초 시간 업데이트 방송
+                }
+            }, 1, 1, TimeUnit.SECONDS);
+        }
     }
 
-    // ===================== 러닝 종료 =====================
+    private void pauseRun() {
+        if (!isPaused) {
+            isPaused = true;
+            fusedClient.removeLocationUpdates(locationCallback);
+            Log.d(TAG, "일시정지됨");
+        }
+    }
+
+    private void resumeRun() {
+        if (isPaused) {
+            isPaused = false;
+            requestLocationUpdates();
+            Log.d(TAG, "다시시작됨");
+        }
+    }
 
     private void stopRun() {
         Log.d(TAG, "stopRun() 호출");
 
-        // 위치 업데이트 중지
         fusedClient.removeLocationUpdates(locationCallback);
 
-        // 타이머 정지
         if (scheduler != null) {
             scheduler.shutdownNow();
             scheduler = null;
         }
 
-        // 최소 5m 이상 이동했고, 로그인 상태인 경우만 저장
-        if (totalDistanceM > 5f && userId != null) {
+        // 최소 10초 이상 진행했고, 로그인 상태인 경우만 저장
+        if (elapsedTimeInSeconds >= 10 && userId != null) {
             saveRunToFirestore();
         } else {
-            Log.d(TAG, "거리 너무 짧거나 userId 없음 → 기록 저장 안 함");
+            Log.d(TAG, String.format("시간이 너무 짧거나(%d초) userId 없음 → 기록 저장 안 함", elapsedTimeInSeconds));
         }
 
         stopForeground(true);
         stopSelf();
     }
-
-    // ===================== 위치 업데이트 설정 =====================
 
     private void requestLocationUpdates() {
         LocationRequest req =
@@ -194,11 +214,12 @@ public class TrackingService extends Service {
         }
     }
 
-    // FusedLocationProvider 에서 위치가 왔을 때 처리하는 콜백
     private void setupLocationCallback() {
         locationCallback = new LocationCallback() {
             @Override
             public void onLocationResult(@NonNull LocationResult result) {
+                // isPaused 상태여도 일단 콜백은 올 수 있으므로, 내부에서 한 번 더 체크
+                if (isPaused) return;
                 for (Location loc : result.getLocations()) {
                     handleNewLocation(loc);
                 }
@@ -206,14 +227,12 @@ public class TrackingService extends Service {
         };
     }
 
-    // 새로운 위치가 들어왔을 때 거리 누적 + 경로 저장
     private void handleNewLocation(Location newLoc) {
         if (newLoc == null) return;
 
         if (lastLocation != null) {
             float delta = lastLocation.distanceTo(newLoc);  // m 단위
-            // 노이즈 제거: 1m 이상 움직였을 때만 누적
-            if (delta > 1f) {
+            if (delta > 1f) { // 노이즈 제거: 1m 이상 움직였을 때만 누적
                 totalDistanceM += delta;
             }
         }
@@ -221,28 +240,24 @@ public class TrackingService extends Service {
         pathPoints.add(newLoc);
         lastLocation = newLoc;
 
-        // 위치가 들어올 때마다도 바로 UI 업데이트
+        // 위치가 들어올 때마다도 바로 UI 업데이트 (거리, 경로 갱신)
         sendUpdateBroadcast();
     }
 
-    // ===================== 서비스 → 액티비티 브로드캐스트 =====================
-
     private void sendUpdateBroadcast() {
-        Intent i = new Intent(this, TrackerActivity.RunUpdateReceiver.class);
-        i.setAction(ACTION_UPDATE_UI);
+        Intent i = new Intent(ACTION_UPDATE_UI);
 
         i.putExtra(EXTRA_DISTANCE, totalDistanceM);
-        i.putExtra(EXTRA_TIME, elapsedTimeMs);
+        i.putExtra(EXTRA_TIME, elapsedTimeInSeconds * 1000); // ms로 변환
         i.putParcelableArrayListExtra(EXTRA_PATH_POINTS, new ArrayList<>(pathPoints));
 
         LocalBroadcastManager.getInstance(this).sendBroadcast(i);
     }
 
-    // ===================== Firestore 저장 =====================
-
     private void saveRunToFirestore() {
-        // 칼로리: 1km 당 60kcal 가정
-        int calories = (int) ((totalDistanceM / 1000f) * 60);
+        long elapsedTimeMs = this.elapsedTimeInSeconds * 1000;
+
+        int calories = (int) ((totalDistanceM / 1000f) * 60); // 칼로리: 1km 당 60kcal 가정
 
         long seconds = elapsedTimeMs / 1000;
         long minutes = seconds / 60;
@@ -275,8 +290,6 @@ public class TrackingService extends Service {
                         Log.e(TAG, "러닝 기록 저장 실패", e));
     }
 
-    // ===================== 포그라운드 알림 =====================
-
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel =
@@ -304,13 +317,11 @@ public class TrackingService extends Service {
         return new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("러닝 기록 중")
                 .setContentText("위치를 추적하는 중입니다…")
-                .setSmallIcon(R.drawable.ic_app_logo)
+                .setSmallIcon(R.drawable.ic_app_logo) // TODO: 앱 아이콘으로 변경
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .build();
     }
-
-    // ===================== 기타 =====================
 
     @Nullable
     @Override
@@ -323,10 +334,10 @@ public class TrackingService extends Service {
     public void onDestroy() {
         super.onDestroy();
         Log.d(TAG, "onDestroy()");
+        // 서비스가 어떤 이유로든 종료될 때 리소스 정리
         fusedClient.removeLocationUpdates(locationCallback);
-        if (scheduler != null) {
+        if (scheduler != null && !scheduler.isShutdown()) {
             scheduler.shutdownNow();
-            scheduler = null;
         }
     }
 }

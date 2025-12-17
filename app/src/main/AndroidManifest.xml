@@ -45,7 +45,7 @@
         <!-- 3. Google Maps API 키 설정 -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="YOUR_GOOGLE_MAPS_API_KEY_HERE" />
+            android:value="AIzaSyBFm6Psx6J0Idu3oSHJc_0puVKqXwG-1yA" />
 
         <!-- 4. Activity 등록 -->
         <activity
